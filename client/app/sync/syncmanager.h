@@ -9,6 +9,7 @@
 #include "db/repositories/changelogrepository.h"
 #include "db/repositories/taskrepository.h"
 #include "db/repositories/calendareventrepository.h"
+#include "db/repositories/taskdependencyrepository.h"
 
 class SyncManager : public QObject
 {
@@ -20,6 +21,7 @@ class SyncManager : public QObject
 public:
     explicit SyncManager(Database &database, TaskRepository *taskRepository,
                          CalendarEventRepository *calendarEventRepository,
+                         TaskDependencyRepository *taskDependencyRepository,
                          ChangeLogRepository *changeLogRepository,
                          QObject *parent = nullptr);
 
@@ -53,6 +55,7 @@ private:
     Database &m_database;
     TaskRepository *m_taskRepository;
     CalendarEventRepository *m_calendarEventRepository;
+    TaskDependencyRepository *m_taskDependencyRepository;
     QNetworkAccessManager m_network;
     QString m_serverUrl = "http://localhost:3000";
     QString m_deviceId;

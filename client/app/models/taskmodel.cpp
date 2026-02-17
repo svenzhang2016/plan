@@ -139,3 +139,43 @@ void TaskModel::deleteTask(const QString &taskId)
 
     reload();
 }
+
+void TaskModel::updateTaskDates(const QString &taskId, qint64 startAt, qint64 dueAt)
+{
+    if (!m_repository || taskId.isEmpty()) {
+        return;
+    }
+
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    auto existing = m_repository->getById(taskId);
+    if (!existing.has_value()) {
+        return;
+    }
+
+    Task task = existing.value();
+    task.startAt = startAt;
+    task.dueAt = dueAt;
+    task.updatedAt = now;
+
+    m_repository->upsert(task);
+
+    QJsonObject payload;
+    payload["id"] = task.id;
+    payload["title"] = task.title;
+    payload["description"] = task.description;
+    payload["status"] = task.status;
+    payload["priority"] = task.priority;
+    payload["start_at"] = static_cast<qint64>(task.startAt);
+    payload["due_at"] = static_cast<qint64>(task.dueAt);
+    payload["estimate_minutes"] = task.estimateMinutes;
+    payload["actual_minutes"] = task.actualMinutes;
+    payload["progress"] = task.progress;
+    payload["created_at"] = static_cast<qint64>(task.createdAt);
+    payload["updated_at"] = static_cast<qint64>(task.updatedAt);
+    payload["deleted"] = task.deleted;
+
+    emit taskUpdated(task.id, QString::fromUtf8(QJsonDocument(payload).toJson(QJsonDocument::Compact)),
+                     task.updatedAt, now);
+
+    reload();
+}

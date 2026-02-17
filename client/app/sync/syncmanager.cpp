@@ -7,12 +7,14 @@
 
 SyncManager::SyncManager(Database &database, TaskRepository *taskRepository,
                          CalendarEventRepository *calendarEventRepository,
+                         TaskDependencyRepository *taskDependencyRepository,
                          ChangeLogRepository *changeLogRepository,
                          QObject *parent)
     : QObject(parent)
     , m_database(database)
     , m_taskRepository(taskRepository)
     , m_calendarEventRepository(calendarEventRepository)
+    , m_taskDependencyRepository(taskDependencyRepository)
     , m_changeLogRepository(changeLogRepository)
 {
 }
@@ -228,6 +230,22 @@ void SyncManager::applyChange(const QJsonObject &change)
         }
 
         m_calendarEventRepository->upsert(event);
+    }
+
+    if (entity == "task_dependency" && m_taskDependencyRepository) {
+        TaskDependency dep;
+        dep.id = payload.value("id").toString();
+        dep.taskId = payload.value("task_id").toString();
+        dep.dependsOnTaskId = payload.value("depends_on_task_id").toString();
+        dep.createdAt = static_cast<qint64>(payload.value("created_at").toDouble());
+        dep.updatedAt = static_cast<qint64>(payload.value("updated_at").toDouble());
+        dep.deleted = payload.value("deleted").toInt();
+
+        if (op == "delete") {
+            dep.deleted = 1;
+        }
+
+        m_taskDependencyRepository->upsert(dep);
     }
 }
 

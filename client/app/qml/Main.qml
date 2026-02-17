@@ -52,6 +52,7 @@ ApplicationWindow {
         width: parent.width
         TabButton { text: "Tasks" }
         TabButton { text: "Calendar" }
+        TabButton { text: "Gantt" }
         TabButton { text: "Settings" }
     }
 
@@ -138,6 +139,8 @@ ApplicationWindow {
         }
 
         CalendarView { }
+
+        GanttView { }
 
         SettingsView { }
     }
