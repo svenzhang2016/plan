@@ -27,6 +27,7 @@ public:
 
     Q_INVOKABLE void pull();
     Q_INVOKABLE void push();
+    Q_INVOKABLE void setCredentials(const QString &serverUrl, const QString &deviceId, const QString &pairingToken);
 
 signals:
     void serverUrlChanged();
@@ -36,6 +37,8 @@ signals:
 
 private:
     void applyChange(const QJsonObject &change);
+    bool appendChangeLog(const QString &entity, const QString &entityId, const QString &op,
+                         const QJsonObject &payload, qint64 updatedAt, qint64 clientUpdatedAt);
     qint64 getLastServerTime() const;
     void setLastServerTime(qint64 value);
 

@@ -27,6 +27,8 @@ public:
     QHash<int, QByteArray> roleNames() const override;
 
     Q_INVOKABLE void reload();
+    Q_INVOKABLE void addTask(const QString &title);
+    Q_INVOKABLE void deleteTask(const QString &taskId);
 
 private:
     TaskRepository *m_repository;

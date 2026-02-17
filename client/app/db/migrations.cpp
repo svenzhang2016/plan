@@ -1,6 +1,7 @@
 #include "migrations.h"
 
 #include <QSqlQuery>
+#include <QSqlError>
 
 Migrations::Migrations(Database &database)
     : m_database(database)
@@ -79,7 +80,9 @@ bool Migrations::run()
         "op TEXT NOT NULL,"
         "payload_json TEXT NOT NULL,"
         "updated_at INTEGER NOT NULL,"
-        "device_id TEXT NOT NULL"
+        "client_updated_at INTEGER NOT NULL,"
+        "device_id TEXT NOT NULL,"
+        "pushed INTEGER NOT NULL DEFAULT 0"
         ");",
         "CREATE TABLE IF NOT EXISTS sync_state ("
         "key TEXT PRIMARY KEY,"
@@ -94,6 +97,9 @@ bool Migrations::run()
             return false;
         }
     }
+
+    query.exec("ALTER TABLE change_log ADD COLUMN client_updated_at INTEGER");
+    query.exec("ALTER TABLE change_log ADD COLUMN pushed INTEGER NOT NULL DEFAULT 0");
 
     return true;
 }

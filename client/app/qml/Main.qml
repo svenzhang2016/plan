@@ -18,10 +18,30 @@ ApplicationWindow {
                 font.pixelSize: 18
                 Layout.alignment: Qt.AlignVCenter
             }
+            TextField {
+                id: newTaskField
+                placeholderText: "Add a task"
+                Layout.fillWidth: true
+                onAccepted: {
+                    taskModel.addTask(text)
+                    text = ""
+                }
+            }
+            Button {
+                text: "Add"
+                onClicked: {
+                    taskModel.addTask(newTaskField.text)
+                    newTaskField.text = ""
+                }
+            }
             Item { Layout.fillWidth: true }
             Button {
                 text: "Pull"
                 onClicked: syncManager.pull()
+            }
+            Button {
+                text: "Push"
+                onClicked: syncManager.push()
             }
         }
     }
@@ -63,6 +83,11 @@ ApplicationWindow {
                         color: "#9aa2b2"
                         font.pixelSize: 12
                     }
+                }
+                Item { width: 1; Layout.fillWidth: true }
+                Button {
+                    text: "Delete"
+                    onClicked: taskModel.deleteTask(model.id)
                 }
             }
         }
