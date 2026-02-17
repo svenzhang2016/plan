@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package>
+    <DisplayName>Plan Client</DisplayName>
+    <Description>Cross-platform plan management client</Description>
+    <Version>0.1.0</Version>
+    <ReleaseDate>2026-02-17</ReleaseDate>
+    <Default>true</Default>
+    <Essential>true</Essential>
+</Package>

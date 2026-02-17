@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Installer>
+    <Name>Plan Client</Name>
+    <Version>0.1.0</Version>
+    <Title>Plan Client</Title>
+    <Publisher>Plan</Publisher>
+    <StartMenuDir>Plan Client</StartMenuDir>
+    <TargetDir>@HomeDir@/PlanClient</TargetDir>
+    <MaintenanceToolName>MaintenanceTool</MaintenanceToolName>
+    <AllowNonAsciiCharacters>false</AllowNonAsciiCharacters>
+    <RequiresAdminRights>false</RequiresAdminRights>
+    <WizardStyle>Modern</WizardStyle>
+    <RemoteRepositories>
+        <Repository>
+            <Url>https://example.com/planclient/repository</Url>
+            <Enabled>1</Enabled>
+        </Repository>
+    </RemoteRepositories>
+</Installer>
