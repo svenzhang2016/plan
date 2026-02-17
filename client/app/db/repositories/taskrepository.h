@@ -39,14 +39,6 @@ public:
     bool upsert(const Task &task);
     bool markDeleted(const QString &taskId, qint64 updatedAt);
 
-    bool addChangeLog(const QString &entity, const QString &entityId, const QString &op,
-                      const QString &payloadJson, qint64 updatedAt, qint64 clientUpdatedAt,
-                      const QString &deviceId);
-    QVector<QVariantMap> listPendingChanges() const;
-    bool markChangesPushed(const QStringList &ids);
-    bool setSyncState(const QString &key, const QString &value);
-    QString getSyncState(const QString &key) const;
-
 private:
     Database &m_database;
 };

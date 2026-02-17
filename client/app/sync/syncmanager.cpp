@@ -5,11 +5,28 @@
 #include <QJsonObject>
 #include <QNetworkReply>
 
-SyncManager::SyncManager(Database &database, TaskRepository *taskRepository, QObject *parent)
+SyncManager::SyncManager(Database &database, TaskRepository *taskRepository,
+                         CalendarEventRepository *calendarEventRepository,
+                         ChangeLogRepository *changeLogRepository,
+                         QObject *parent)
     : QObject(parent)
     , m_database(database)
     , m_taskRepository(taskRepository)
+    , m_calendarEventRepository(calendarEventRepository)
+    , m_changeLogRepository(changeLogRepository)
 {
+}
+
+bool SyncManager::appendChangeLog(const QString &entity, const QString &entityId, const QString &op,
+                                  const QJsonObject &payload, qint64 updatedAt, qint64 clientUpdatedAt)
+{
+    if (!m_changeLogRepository) {
+        return false;
+    }
+
+    const QString payloadJson = QString::fromUtf8(QJsonDocument(payload).toJson(QJsonDocument::Compact));
+    return m_changeLogRepository->addChangeLog(entity, entityId, op, payloadJson,
+                                               updatedAt, clientUpdatedAt, "local");
 }
 
 QString SyncManager::serverUrl() const
@@ -56,6 +73,10 @@ void SyncManager::setPairingToken(const QString &token)
 
 void SyncManager::pull()
 {
+    if (!m_changeLogRepository) {
+        emit syncFinished(false, "Change log storage unavailable");
+        return;
+    }
     if (m_deviceId.isEmpty() || m_pairingToken.isEmpty()) {
         emit syncFinished(false, "Device credentials missing");
         return;
@@ -98,12 +119,16 @@ void SyncManager::pull()
 
 void SyncManager::push()
 {
+    if (!m_changeLogRepository) {
+        emit syncFinished(false, "Change log storage unavailable");
+        return;
+    }
     if (m_deviceId.isEmpty() || m_pairingToken.isEmpty()) {
         emit syncFinished(false, "Device credentials missing");
         return;
     }
 
-    const auto pending = m_taskRepository->listPendingChanges();
+    const auto pending = m_changeLogRepository->listPendingChanges();
     if (pending.isEmpty()) {
         emit syncFinished(true, "No local changes");
         return;
@@ -144,8 +169,8 @@ void SyncManager::push()
         const auto json = QJsonDocument::fromJson(body).object();
         const QJsonObject data = json.value("data").toObject();
         const qint64 serverTime = static_cast<qint64>(data.value("server_time").toDouble());
-        m_taskRepository->markChangesPushed(changeIds);
-        m_taskRepository->setSyncState("last_server_time", QString::number(serverTime));
+        m_changeLogRepository->markChangesPushed(changeIds);
+        m_changeLogRepository->setSyncState("last_server_time", QString::number(serverTime));
         emit syncFinished(true, "Push complete");
     });
 }
@@ -161,7 +186,7 @@ void SyncManager::applyChange(const QJsonObject &change)
 {
     const QString entity = change.value("entity").toString();
     const QString op = change.value("op").toString();
-    const QJsonObject payload = change.value("payload_json").toObject();
+        const QJsonObject payload = change.value("payload_json").toObject();
 
     if (entity == "task") {
         Task task;
@@ -185,11 +210,30 @@ void SyncManager::applyChange(const QJsonObject &change)
             m_taskRepository->upsert(task);
         }
     }
+
+    if (entity == "calendar_event" && m_calendarEventRepository) {
+        CalendarEvent event;
+        event.id = payload.value("id").toString();
+        event.taskId = payload.value("task_id").toString();
+        event.title = payload.value("title").toString();
+        event.startAt = static_cast<qint64>(payload.value("start_at").toDouble());
+        event.endAt = static_cast<qint64>(payload.value("end_at").toDouble());
+        event.allDay = payload.value("all_day").toInt();
+        event.createdAt = static_cast<qint64>(payload.value("created_at").toDouble());
+        event.updatedAt = static_cast<qint64>(payload.value("updated_at").toDouble());
+        event.deleted = payload.value("deleted").toInt();
+
+        if (op == "delete") {
+            event.deleted = 1;
+        }
+
+        m_calendarEventRepository->upsert(event);
+    }
 }
 
 qint64 SyncManager::getLastServerTime() const
 {
-    const QString value = m_taskRepository->getSyncState("last_server_time");
+    const QString value = m_changeLogRepository->getSyncState("last_server_time");
     if (value.isEmpty()) {
         return 0;
     }
@@ -198,5 +242,5 @@ qint64 SyncManager::getLastServerTime() const
 
 void SyncManager::setLastServerTime(qint64 value)
 {
-    m_taskRepository->setSyncState("last_server_time", QString::number(value));
+    m_changeLogRepository->setSyncState("last_server_time", QString::number(value));
 }

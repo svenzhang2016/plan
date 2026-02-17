@@ -2,9 +2,13 @@
 
 #include <QObject>
 #include <QNetworkAccessManager>
+#include <QJsonObject>
+#include <QtGlobal>
 
 #include "db/database.h"
+#include "db/repositories/changelogrepository.h"
 #include "db/repositories/taskrepository.h"
+#include "db/repositories/calendareventrepository.h"
 
 class SyncManager : public QObject
 {
@@ -14,7 +18,10 @@ class SyncManager : public QObject
     Q_PROPERTY(QString pairingToken READ pairingToken WRITE setPairingToken NOTIFY pairingTokenChanged)
 
 public:
-    explicit SyncManager(Database &database, TaskRepository *taskRepository, QObject *parent = nullptr);
+    explicit SyncManager(Database &database, TaskRepository *taskRepository,
+                         CalendarEventRepository *calendarEventRepository,
+                         ChangeLogRepository *changeLogRepository,
+                         QObject *parent = nullptr);
 
     QString serverUrl() const;
     void setServerUrl(const QString &url);
@@ -29,6 +36,9 @@ public:
     Q_INVOKABLE void push();
     Q_INVOKABLE void setCredentials(const QString &serverUrl, const QString &deviceId, const QString &pairingToken);
 
+    bool appendChangeLog(const QString &entity, const QString &entityId, const QString &op,
+                         const QJsonObject &payload, qint64 updatedAt, qint64 clientUpdatedAt);
+
 signals:
     void serverUrlChanged();
     void deviceIdChanged();
@@ -37,15 +47,15 @@ signals:
 
 private:
     void applyChange(const QJsonObject &change);
-    bool appendChangeLog(const QString &entity, const QString &entityId, const QString &op,
-                         const QJsonObject &payload, qint64 updatedAt, qint64 clientUpdatedAt);
     qint64 getLastServerTime() const;
     void setLastServerTime(qint64 value);
 
     Database &m_database;
     TaskRepository *m_taskRepository;
+    CalendarEventRepository *m_calendarEventRepository;
     QNetworkAccessManager m_network;
     QString m_serverUrl = "http://localhost:3000";
     QString m_deviceId;
     QString m_pairingToken;
+    ChangeLogRepository *m_changeLogRepository = nullptr;
 };

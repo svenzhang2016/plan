@@ -2,7 +2,12 @@
 
 #include <QAbstractListModel>
 #include <QObject>
+#include <QString>
 #include <QVector>
+#include <QtGlobal>
+#include <QByteArray>
+#include <QHash>
+#include <QVariant>
 
 #include "db/repositories/taskrepository.h"
 
@@ -29,6 +34,10 @@ public:
     Q_INVOKABLE void reload();
     Q_INVOKABLE void addTask(const QString &title);
     Q_INVOKABLE void deleteTask(const QString &taskId);
+
+signals:
+    void taskCreated(const QString &taskId, const QString &payloadJson, qint64 updatedAt, qint64 clientUpdatedAt);
+    void taskDeleted(const QString &taskId, const QString &payloadJson, qint64 updatedAt, qint64 clientUpdatedAt);
 
 private:
     TaskRepository *m_repository;

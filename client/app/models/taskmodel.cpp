@@ -100,9 +100,8 @@ void TaskModel::addTask(const QString &title)
     payload["updated_at"] = static_cast<qint64>(task.updatedAt);
     payload["deleted"] = task.deleted;
 
-    m_repository->addChangeLog("task", task.id, "insert",
-                               QString::fromUtf8(QJsonDocument(payload).toJson(QJsonDocument::Compact)),
-                               task.updatedAt, now, "local");
+    emit taskCreated(task.id, QString::fromUtf8(QJsonDocument(payload).toJson(QJsonDocument::Compact)),
+                     task.updatedAt, now);
 
     reload();
 }
@@ -135,9 +134,8 @@ void TaskModel::deleteTask(const QString &taskId)
     payload["updated_at"] = static_cast<qint64>(task.updatedAt);
     payload["deleted"] = task.deleted;
 
-    m_repository->addChangeLog("task", task.id, "delete",
-                               QString::fromUtf8(QJsonDocument(payload).toJson(QJsonDocument::Compact)),
-                               task.updatedAt, now, "local");
+    emit taskDeleted(task.id, QString::fromUtf8(QJsonDocument(payload).toJson(QJsonDocument::Compact)),
+                     task.updatedAt, now);
 
     reload();
 }

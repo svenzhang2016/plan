@@ -20,10 +20,18 @@ qt_add_executable(PlanClient
     app/db/migrations.h
     app/db/repositories/taskrepository.cpp
     app/db/repositories/taskrepository.h
+    app/db/repositories/changelogrepository.cpp
+    app/db/repositories/changelogrepository.h
+    app/db/repositories/calendareventrepository.cpp
+    app/db/repositories/calendareventrepository.h
     app/sync/syncmanager.cpp
     app/sync/syncmanager.h
     app/models/taskmodel.cpp
     app/models/taskmodel.h
+    app/models/calendareventmodel.cpp
+    app/models/calendareventmodel.h
+    app/models/settingsdialogmodel.cpp
+    app/models/settingsdialogmodel.h
 )
 
 qt_add_qml_module(PlanClient
@@ -31,6 +39,8 @@ qt_add_qml_module(PlanClient
     VERSION 1.0
     QML_FILES
         app/qml/Main.qml
+        app/qml/CalendarView.qml
+        app/qml/SettingsView.qml
 )
 
 target_include_directories(PlanClient PRIVATE app)
