@@ -4,6 +4,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QUuid>
+#include <functional>
 
 TaskDependencyModel::TaskDependencyModel(TaskDependencyRepository *repository, QObject *parent)
     : QAbstractListModel(parent)
@@ -66,6 +67,11 @@ void TaskDependencyModel::addDependency(const QString &taskId, const QString &de
         return;
     }
 
+    if (!canAddDependency(taskId, dependsOnTaskId)) {
+        emit dependencyError("Dependency creates a cycle");
+        return;
+    }
+
     const qint64 now = QDateTime::currentMSecsSinceEpoch();
     TaskDependency dep;
     dep.id = QUuid::createUuid().toString(QUuid::WithoutBraces);
@@ -107,4 +113,62 @@ void TaskDependencyModel::removeDependency(const QString &dependencyId)
     emit dependencyDeleted(dependencyId, QString::fromUtf8(QJsonDocument(payload).toJson(QJsonDocument::Compact)),
                            now, now);
     reload();
+}
+
+QVariantMap TaskDependencyModel::get(int index) const
+{
+    QVariantMap map;
+    if (index < 0 || index >= m_dependencies.size()) {
+        return map;
+    }
+
+    const auto &dep = m_dependencies.at(index);
+    map["id"] = dep.id;
+    map["taskId"] = dep.taskId;
+    map["dependsOnTaskId"] = dep.dependsOnTaskId;
+    return map;
+}
+
+bool TaskDependencyModel::canAddDependency(const QString &taskId, const QString &dependsOnTaskId) const
+{
+    if (taskId.isEmpty() || dependsOnTaskId.isEmpty() || taskId == dependsOnTaskId) {
+        return false;
+    }
+
+    QHash<QString, QSet<QString>> graph;
+    for (const auto &dep : m_dependencies) {
+        if (dep.deleted == 0) {
+            graph[dep.taskId].insert(dep.dependsOnTaskId);
+        }
+    }
+    graph[taskId].insert(dependsOnTaskId);
+
+    QSet<QString> visited;
+    QSet<QString> stack;
+
+    std::function<bool(const QString &)> dfs = [&](const QString &node) {
+        if (stack.contains(node)) {
+            return true;
+        }
+        if (visited.contains(node)) {
+            return false;
+        }
+        visited.insert(node);
+        stack.insert(node);
+        for (const auto &next : graph.value(node)) {
+            if (dfs(next)) {
+                return true;
+            }
+        }
+        stack.remove(node);
+        return false;
+    };
+
+    for (auto it = graph.constBegin(); it != graph.constEnd(); ++it) {
+        if (dfs(it.key())) {
+            return false;
+        }
+    }
+
+    return true;
 }

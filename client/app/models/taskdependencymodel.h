@@ -4,6 +4,8 @@
 #include <QString>
 #include <QVector>
 #include <QtGlobal>
+#include <QHash>
+#include <QSet>
 
 #include "db/repositories/taskdependencyrepository.h"
 
@@ -27,10 +29,13 @@ public:
     Q_INVOKABLE void reload();
     Q_INVOKABLE void addDependency(const QString &taskId, const QString &dependsOnTaskId);
     Q_INVOKABLE void removeDependency(const QString &dependencyId);
+    Q_INVOKABLE QVariantMap get(int index) const;
+    Q_INVOKABLE bool canAddDependency(const QString &taskId, const QString &dependsOnTaskId) const;
 
 signals:
     void dependencyCreated(const QString &dependencyId, const QString &payloadJson, qint64 updatedAt, qint64 clientUpdatedAt);
     void dependencyDeleted(const QString &dependencyId, const QString &payloadJson, qint64 updatedAt, qint64 clientUpdatedAt);
+    void dependencyError(const QString &message);
 
 private:
     TaskDependencyRepository *m_repository;
