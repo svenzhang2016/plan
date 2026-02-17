@@ -1,0 +1,39 @@
+#pragma once
+
+#include <QString>
+#include <QVector>
+#include <QtGlobal>
+#include <QSqlDatabase>
+#include <QVector>
+
+struct Task
+{
+    QString id;
+    QString title;
+    QString description;
+    QString status;
+    int priority = 0;
+    qint64 startAt = 0;
+    qint64 dueAt = 0;
+    int estimateMinutes = 0;
+    int actualMinutes = 0;
+    int progress = 0;
+    qint64 createdAt = 0;
+    qint64 updatedAt = 0;
+    int deleted = 0;
+};
+
+class Database;
+
+class TaskRepository
+{
+public:
+    explicit TaskRepository(Database &database);
+
+    QVector<Task> listActive() const;
+    bool upsert(const Task &task);
+    bool markDeleted(const QString &taskId, qint64 updatedAt);
+
+private:
+    Database &m_database;
+};

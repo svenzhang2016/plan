@@ -1,0 +1,12 @@
+./build/
+build
+./build/**
+node_modules
+node_modules/**
+dist
+dist/**
+*.log
+*.obj
+*.obj/**
+*.o
+*.o/**
